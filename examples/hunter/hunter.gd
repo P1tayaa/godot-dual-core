@@ -130,19 +130,28 @@ func _turn(yaw: float, pitch: float) -> void:
 
 
 ## Yaw follows the turn around the real vertical (from gravity), so it works however the device is tilted;
-## pitch follows the turn around the device's left-right axis.
+## pitch follows the turn around the device's left-right axis. Rates are counter-clockwise positive and gravity
+## points down, so turning left (counter-clockwise seen from above) is a negative rate along gravity.
 func _turn_by_gyro(delta: float) -> void:
-	var rate: Vector3 = Input.get_gyroscope()
+	var rate: Vector3 = _gyro_in_screen_axes()
 	var gravity: Vector3 = Input.get_gravity()
 	var yaw_rate: float = rate.y
 	if gravity.length() > 1.0:
-		yaw_rate = rate.dot(gravity.normalized())
+		yaw_rate = -rate.dot(gravity.normalized())
 	var pitch_rate: float = rate.x
 	if absf(yaw_rate) < GYRO_DEADZONE:
 		yaw_rate = 0.0
 	if absf(pitch_rate) < GYRO_DEADZONE:
 		pitch_rate = 0.0
 	_turn(yaw_rate * GYRO_YAW_SIGN * GYRO_GAIN * delta, pitch_rate * GYRO_PITCH_SIGN * GYRO_GAIN * delta)
+
+
+## The RG DS gyroscope chip sits turned 90 degrees from the accelerometer: its x is the screen's y and its y the
+## screen's -x. This turns it back into the screen axes that gravity uses (x right, y up, z out of the screen).
+# TODO: per-device sensor axes belong in the addon's DeviceProfile once a second device is measured.
+func _gyro_in_screen_axes() -> Vector3:
+	var raw: Vector3 = Input.get_gyroscope()
+	return Vector3(raw.y, -raw.x, raw.z)
 
 
 func _refresh_score() -> void:
