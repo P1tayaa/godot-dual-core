@@ -56,7 +56,13 @@ shape = SubResource("body")
 unique_name_in_owner = true
 fov = 70.0
 
-[node name="Crosshair" type="Label" parent="TopContainer/TopViewport" index="4"]
+[node name="TopPad" type="Control" parent="TopContainer/TopViewport" index="4"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Crosshair" type="Label" parent="TopContainer/TopViewport" index="5"]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -71,7 +77,7 @@ text = "+"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Fps" type="Label" parent="TopContainer/TopViewport" index="5"]
+[node name="Fps" type="Label" parent="TopContainer/TopViewport" index="6"]
 offset_left = 4.0
 offset_top = 2.0
 offset_right = 80.0
@@ -105,10 +111,56 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 4.0
-offset_top = -18.0
+offset_top = -40.0
 offset_right = 316.0
-offset_bottom = -2.0
+offset_bottom = -24.0
 grow_vertical = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.541, 0.561, 0.639, 1)
 text = "HUNTER_HINT"
+
+[node name="Aim" type="HBoxContainer" parent="BottomContainer/BottomViewport" index="4"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = -22.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_vertical = 0
+theme_override_constants/separation = 2
+
+[node name="UsePad" type="Button" parent="BottomContainer/BottomViewport/Aim"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+text = "HUNTER_AIM_PAD"
+
+[node name="UseTop" type="Button" parent="BottomContainer/BottomViewport/Aim"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+toggle_mode = true
+text = "HUNTER_AIM_TOP"
+
+[node name="UseGyro" type="Button" parent="BottomContainer/BottomViewport/Aim"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+toggle_mode = true
+text = "HUNTER_AIM_GYRO"
+
+[node name="UseStick" type="Button" parent="BottomContainer/BottomViewport/Aim"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+text = "HUNTER_AIM_STICK"

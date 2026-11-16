@@ -3,6 +3,8 @@ extends DualScene
 ## Metroid Prime Hunters layout: first person 3D on top, 2D radar on the bottom that is also the aim pad.
 ## Drag on the bottom screen to look, tap (or A) to fire, left stick / arrows to move.
 ## Pillars and the room edges are solid: the player slides along them and shots stop on them.
+## The toggles at the bottom pick what aims, in any mix: the bottom pad, a drag on the top screen, the gyroscope,
+## the right stick.
 
 const TARGET_COUNT: int = 8
 const ROOM_HALF: float = 18.0
@@ -17,6 +19,14 @@ const START_CLEAR: float = 3.0
 const TARGET_CLEAR: float = 1.5
 const WALL_HEIGHT: float = 6.0
 const FLASH_TIME: float = 0.15
+const PITCH_LIMIT: float = 1.2
+const STICK_SPEED: float = 2.5 # radians per second at full tilt
+const STICK_DEADZONE: float = 0.2
+const GYRO_GAIN: float = 1.5 # view radians per device radian
+const GYRO_DEADZONE: float = 0.03 # radians per second, hides sensor noise
+## Flip these if the gyroscope turns the view the wrong way on a device.
+const GYRO_YAW_SIGN: float = 1.0
+const GYRO_PITCH_SIGN: float = 1.0
 
 var _yaw: float = 0.0
 var _pitch: float = 0.0
@@ -35,13 +45,19 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 @onready var _camera: Camera3D = %Camera
 @onready var _radar: HunterRadar = %Radar
 @onready var _score: Label = %Score
+@onready var _top_pad: Control = %TopPad
+@onready var _use_pad: Button = %UsePad
+@onready var _use_top: Button = %UseTop
+@onready var _use_gyro: Button = %UseGyro
+@onready var _use_stick: Button = %UseStick
 
 
 func _ready() -> void:
 	super._ready()
 	_rng.seed = 42
 	_build_room()
-	_radar.gui_input.connect(_on_radar_input)
+	_radar.gui_input.connect(_on_pad_input.bind(_use_pad))
+	_top_pad.gui_input.connect(_on_pad_input.bind(_use_top))
 	_refresh_score()
 
 
@@ -50,7 +66,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_fire_queued = true
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _use_stick.button_pressed:
+		var stick: Vector2 = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", STICK_DEADZONE)
+		_turn(-stick.x * STICK_SPEED * delta, -stick.y * STICK_SPEED * delta)
+	if _use_gyro.button_pressed:
+		_turn_by_gyro(delta)
 	_player.rotation.y = _yaw
 	_camera.rotation.x = _pitch
 	_radar.show_state(_player.position, -_yaw, _target_positions, _pillar_positions)
@@ -87,12 +108,13 @@ func _fire() -> void:
 	_refresh_score()
 
 
-func _on_radar_input(event: InputEvent) -> void:
+## Both screens are touch pads: a drag aims when the pad's toggle is on, a tap always fires.
+func _on_pad_input(event: InputEvent, toggle: Button) -> void:
 	var now: float = Time.get_ticks_msec() / 1000.0
 	if event is InputEventScreenDrag:
-		var drag: InputEventScreenDrag = event as InputEventScreenDrag
-		_yaw -= drag.relative.x * LOOK_SPEED
-		_pitch = clampf(_pitch - drag.relative.y * LOOK_SPEED, -1.2, 1.2)
+		if toggle.button_pressed:
+			var drag: InputEventScreenDrag = event as InputEventScreenDrag
+			_turn(-drag.relative.x * LOOK_SPEED, -drag.relative.y * LOOK_SPEED)
 	elif event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event as InputEventScreenTouch
 		if touch.pressed:
@@ -100,6 +122,27 @@ func _on_radar_input(event: InputEvent) -> void:
 			_touch_time = now
 		elif now - _touch_time < TAP_MAX_TIME and touch.position.distance_to(_touch_start) < TAP_MAX_MOVE:
 			_fire_queued = true
+
+
+func _turn(yaw: float, pitch: float) -> void:
+	_yaw += yaw
+	_pitch = clampf(_pitch + pitch, -PITCH_LIMIT, PITCH_LIMIT)
+
+
+## Yaw follows the turn around the real vertical (from gravity), so it works however the device is tilted;
+## pitch follows the turn around the device's left-right axis.
+func _turn_by_gyro(delta: float) -> void:
+	var rate: Vector3 = Input.get_gyroscope()
+	var gravity: Vector3 = Input.get_gravity()
+	var yaw_rate: float = rate.y
+	if gravity.length() > 1.0:
+		yaw_rate = rate.dot(gravity.normalized())
+	var pitch_rate: float = rate.x
+	if absf(yaw_rate) < GYRO_DEADZONE:
+		yaw_rate = 0.0
+	if absf(pitch_rate) < GYRO_DEADZONE:
+		pitch_rate = 0.0
+	_turn(yaw_rate * GYRO_YAW_SIGN * GYRO_GAIN * delta, pitch_rate * GYRO_PITCH_SIGN * GYRO_GAIN * delta)
 
 
 func _refresh_score() -> void:

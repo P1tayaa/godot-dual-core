@@ -19,7 +19,7 @@ window everywhere else.
 | Throw across the gap | one physics world in millimetres across both screens: flick a ball through the real hinge gap |
 | 3D dice | physics dice in 3D on top, rolled from the bottom screen (flick, A, or shake the device) |
 | 3D scene | a lit 3D scene on top; the bottom screen changes object count, shadows and animation |
-| Hunter (3D + 2D) | first person 3D on top, a 2D radar below: drag to aim, tap to fire |
+| Hunter (3D + 2D) | first person 3D on top, a 2D radar below: tap to fire; aim with the bottom pad, a drag on the top screen, the gyroscope or the right stick (toggles, any mix) |
 | Two cameras | one 3D world, two cameras: chase view on top, map below; tap the map to send the robot |
 | Shader stress | a full screen shader on each screen, raise the work per pixel until frames drop |
 | Sprite stress | moving sprites on both screens, switch the redraw mode and the second screen transport |
@@ -40,7 +40,7 @@ godot --path . -- --screens=single      # stacked in one window
 godot -e --path .                       # editor
 ```
 
-Keys: arrows, Enter / Space to choose, Q (Select) swaps the screens, H (Start) goes back to the launcher. On desktop
+Keys: arrows, Enter / Space to choose, I J K L act as the right stick, Q (Select) swaps the screens, H (Start) goes back to the launcher. On desktop
 the mouse acts as a finger.
 
 Cloned without `--recurse-submodules`? Run `git submodule update --init`.

@@ -68,3 +68,66 @@ func test_room_edge_stops_the_player() -> void:
 	await physics_frames(240)
 	Input.action_release("ui_up")
 	ok(hunter._player.position.x > -Hunter.ROOM_HALF - 0.1, "inside the room (x %.2f)" % hunter._player.position.x)
+
+
+func _drag(relative: Vector2) -> InputEventScreenDrag:
+	var drag: InputEventScreenDrag = InputEventScreenDrag.new()
+	drag.relative = relative
+	return drag
+
+
+func test_aim_toggles() -> void:
+	var hunter: Hunter = add_scene(SCENE) as Hunter
+	await frames(2)
+	hunter._on_pad_input(_drag(Vector2(-50.0, 0.0)), hunter._use_pad)
+	ok(hunter._yaw > 0.0, "bottom pad aims by default")
+	var yaw: float = hunter._yaw
+	hunter._on_pad_input(_drag(Vector2(-50.0, 0.0)), hunter._use_top)
+	eq(hunter._yaw, yaw, "top pad off by default")
+	hunter._use_top.button_pressed = true
+	hunter._on_pad_input(_drag(Vector2(-50.0, 0.0)), hunter._use_top)
+	ok(hunter._yaw > yaw, "top pad aims once on")
+	yaw = hunter._yaw
+	Input.action_press("aim_left")
+	await frames(5)
+	Input.action_release("aim_left")
+	ok(hunter._yaw > yaw, "right stick turns left")
+	hunter._use_stick.button_pressed = false
+	yaw = hunter._yaw
+	Input.action_press("aim_left")
+	await frames(5)
+	Input.action_release("aim_left")
+	eq(hunter._yaw, yaw, "right stick off")
+	hunter._turn(0.0, 10.0)
+	eq(hunter._pitch, Hunter.PITCH_LIMIT, "pitch clamped")
+
+
+func test_top_screen_drag_aims() -> void:
+	var hunter: Hunter = add_scene(SCENE) as Hunter
+	await frames(2)
+	hunter._use_top.button_pressed = true
+	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
+	touch.pressed = true
+	touch.position = Vector2(200, 120)
+	hunter.top_viewport.push_input(touch)
+	var drag: InputEventScreenDrag = _drag(Vector2(-40.0, 0.0))
+	drag.position = Vector2(160, 120)
+	hunter.top_viewport.push_input(drag)
+	await frames(1)
+	ok(hunter._yaw > 0.0, "drag pushed into the top viewport turns (yaw %.3f)" % hunter._yaw)
+
+
+## The Android second display sends raw touches; its drags must carry relative motion for the top pad to aim.
+func test_second_display_drag_aims() -> void:
+	var hunter: Hunter = add_scene(SCENE) as Hunter
+	await frames(2)
+	hunter._use_top.button_pressed = true
+	var display: AndroidDisplay = AndroidDisplay.new()
+	display._scene = hunter
+	display._screen = DualScene.Screen.TOP
+	display._on_second_touch(AndroidDisplay.TOUCH_DOWN, 0, 200.0, 120.0)
+	display._on_second_touch(AndroidDisplay.TOUCH_MOVE, 0, 100.0, 120.0)
+	display._on_second_touch(AndroidDisplay.TOUCH_UP, 0, 100.0, 120.0)
+	display.free()
+	await frames(1)
+	ok(hunter._yaw > 0.0, "drag left on the top display turns left (yaw %.3f)" % hunter._yaw)
