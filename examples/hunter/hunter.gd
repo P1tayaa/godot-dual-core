@@ -2,6 +2,7 @@ class_name Hunter
 extends DualScene
 ## Metroid Prime Hunters layout: first person 3D on top, 2D radar on the bottom that is also the aim pad.
 ## Drag on the bottom screen to look, tap (or A) to fire, left stick / arrows to move.
+## Pillars and the room edges are solid: the player slides along them and shots stop on them.
 
 const TARGET_COUNT: int = 8
 const ROOM_HALF: float = 18.0
@@ -9,10 +10,20 @@ const MOVE_SPEED: float = 6.0
 const LOOK_SPEED: float = 0.006 # radians per pixel dragged
 const TAP_MAX_TIME: float = 0.2
 const TAP_MAX_MOVE: float = 6.0
+const PILLAR_COUNT: int = 16
+const PILLAR_SIZE: Vector3 = Vector3(1.5, 6.0, 1.5)
+## No pillar this close to the start point; no target this close to a pillar (x/z distance).
+const START_CLEAR: float = 3.0
+const TARGET_CLEAR: float = 1.5
+const WALL_HEIGHT: float = 6.0
+const FLASH_TIME: float = 0.15
 
 var _yaw: float = 0.0
 var _pitch: float = 0.0
 var _targets: Array[StaticBody3D] = []
+var _pillars: Array[StaticBody3D] = []
+var _pillar_positions: PackedVector3Array = []
+var _flash_mesh: SphereMesh
 var _target_positions: PackedVector3Array = []
 var _hits: int = 0
 var _fire_queued: bool = false
@@ -20,7 +31,7 @@ var _touch_start: Vector2 = Vector2.ZERO
 var _touch_time: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
-@onready var _player: Node3D = %Player
+@onready var _player: CharacterBody3D = %Player
 @onready var _camera: Camera3D = %Camera
 @onready var _radar: HunterRadar = %Radar
 @onready var _score: Label = %Score
@@ -39,25 +50,31 @@ func _unhandled_input(event: InputEvent) -> void:
 		_fire_queued = true
 
 
-func _process(delta: float) -> void:
-	var stick: Vector2 = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	var move: Vector3 = Basis(Vector3.UP, _yaw) * Vector3(stick.x, 0.0, stick.y) * MOVE_SPEED * delta
-	_player.position = (_player.position + move).clamp(Vector3(-ROOM_HALF, 1.5, -ROOM_HALF), Vector3(ROOM_HALF, 1.5, ROOM_HALF))
+func _process(_delta: float) -> void:
 	_player.rotation.y = _yaw
 	_camera.rotation.x = _pitch
-	_radar.show_state(_player.position, -_yaw, _target_positions)
+	_radar.show_state(_player.position, -_yaw, _target_positions, _pillar_positions)
 
 
 func _physics_process(_delta: float) -> void:
-	if not _fire_queued:
-		return
-	_fire_queued = false
+	var stick: Vector2 = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	_player.velocity = Basis(Vector3.UP, _yaw) * Vector3(stick.x, 0.0, stick.y) * MOVE_SPEED
+	_player.move_and_slide() # slides along pillars and the room walls
+	if _fire_queued:
+		_fire_queued = false
+		_fire()
+
+
+## The shot stops on the first thing it meets: a pillar, a wall or a target.
+func _fire() -> void:
 	Input.vibrate_handheld(20)
 	var from: Vector3 = _camera.global_position
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from - _camera.global_basis.z * 60.0)
+	query.exclude = [_player.get_rid()]
 	var hit: Dictionary = top_viewport.find_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return
+	_flash(hit["position"])
 	var body: StaticBody3D = hit["collider"] as StaticBody3D
 	var index: int = _targets.find(body)
 	if index < 0:
@@ -89,18 +106,51 @@ func _refresh_score() -> void:
 	_score.text = tr("HUNTER_SCORE") % [_hits, TARGET_COUNT]
 
 
+## A small bright flash where a shot hit.
+func _flash(at: Vector3) -> void:
+	var flash: MeshInstance3D = MeshInstance3D.new()
+	flash.mesh = _flash_mesh
+	flash.position = at
+	%World.add_child(flash)
+	var tween: Tween = flash.create_tween()
+	tween.tween_property(flash, "scale", Vector3.ONE * 0.2, FLASH_TIME)
+	tween.tween_callback(flash.queue_free)
+
+
 func _build_room() -> void:
 	var world: Node3D = %World
 	var pillar_mesh: BoxMesh = BoxMesh.new()
-	pillar_mesh.size = Vector3(1.5, 6.0, 1.5)
+	pillar_mesh.size = PILLAR_SIZE
 	var stone: StandardMaterial3D = StandardMaterial3D.new()
 	stone.albedo_color = Color(0.35, 0.38, 0.5)
 	pillar_mesh.material = stone
-	for i: int in 16:
-		var pillar: MeshInstance3D = MeshInstance3D.new()
-		pillar.mesh = pillar_mesh
-		pillar.position = Vector3(_rng.randf_range(-ROOM_HALF, ROOM_HALF), 3.0, _rng.randf_range(-ROOM_HALF, ROOM_HALF))
+	var pillar_shape: BoxShape3D = BoxShape3D.new()
+	pillar_shape.size = PILLAR_SIZE
+	while _pillars.size() < PILLAR_COUNT:
+		var at: Vector3 = Vector3(_rng.randf_range(-ROOM_HALF, ROOM_HALF), PILLAR_SIZE.y / 2.0,
+			_rng.randf_range(-ROOM_HALF, ROOM_HALF))
+		if Vector2(at.x, at.z).length() < START_CLEAR:
+			continue
+		var pillar: StaticBody3D = _solid(pillar_shape, pillar_mesh)
+		pillar.position = at
 		world.add_child(pillar)
+		_pillars.append(pillar)
+		_pillar_positions.append(at)
+	# Room edges: invisible walls.
+	var wall_shape: BoxShape3D = BoxShape3D.new()
+	wall_shape.size = Vector3(ROOM_HALF * 2.0 + 2.0, WALL_HEIGHT, 1.0)
+	for side: int in 4:
+		var wall: StaticBody3D = _solid(wall_shape, null)
+		wall.rotation.y = side * PI / 2.0
+		wall.position = Basis(Vector3.UP, side * PI / 2.0) * Vector3(0.0, WALL_HEIGHT / 2.0, ROOM_HALF + 0.5)
+		world.add_child(wall)
+	_flash_mesh = SphereMesh.new()
+	_flash_mesh.radius = 0.2
+	_flash_mesh.height = 0.4
+	var spark: StandardMaterial3D = StandardMaterial3D.new()
+	spark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark.albedo_color = Color(1, 0.85, 0.4)
+	_flash_mesh.material = spark
 	var target_mesh: SphereMesh = SphereMesh.new()
 	target_mesh.radius = 0.6
 	target_mesh.height = 1.2
@@ -119,7 +169,35 @@ func _build_room() -> void:
 		var shape: CollisionShape3D = CollisionShape3D.new()
 		shape.shape = target_shape
 		target.add_child(shape)
-		target.position = Vector3(_rng.randf_range(-ROOM_HALF, ROOM_HALF), _rng.randf_range(1.0, 3.0), _rng.randf_range(-ROOM_HALF, ROOM_HALF))
+		target.position = _clear_spot()
 		world.add_child(target)
 		_targets.append(target)
 		_target_positions.append(target.position)
+
+
+## A target position not inside or against a pillar.
+func _clear_spot() -> Vector3:
+	var at: Vector3 = Vector3.ZERO
+	for attempt: int in 100:
+		at = Vector3(_rng.randf_range(-ROOM_HALF + 1.0, ROOM_HALF - 1.0), _rng.randf_range(1.0, 3.0),
+			_rng.randf_range(-ROOM_HALF + 1.0, ROOM_HALF - 1.0))
+		var clear: bool = true
+		for pillar: Vector3 in _pillar_positions:
+			if Vector2(at.x - pillar.x, at.z - pillar.z).length() < TARGET_CLEAR:
+				clear = false
+				break
+		if clear:
+			break
+	return at
+
+
+func _solid(shape: Shape3D, mesh: Mesh) -> StaticBody3D:
+	var body: StaticBody3D = StaticBody3D.new()
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	if mesh != null:
+		var view: MeshInstance3D = MeshInstance3D.new()
+		view.mesh = mesh
+		body.add_child(view)
+	return body
