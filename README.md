@@ -74,6 +74,7 @@ adb exec-out screencap -d 0 -p > bottom.png      # screenshot of one display (id
 | `docs/DECISIONS.md` | decisions taken and the measurements behind them |
 | `docs/NEW_GAME.md` | starting a new game on the addon |
 | `docs/GAME_IDEAS.md` | ideas for more dual-screen games and tools |
+| `docs/PLATFORMS.md` | how far Godot goes on Android and iOS: plugins, permissions, widgets, iOS export |
 
 ## Licence
 
