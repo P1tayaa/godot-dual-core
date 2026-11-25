@@ -28,6 +28,7 @@ height = 1.6
 
 [node name="Hunter" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+bottom_redraw = 1
 
 [node name="TopViewport" parent="TopContainer" index="0"]
 own_world_3d = true

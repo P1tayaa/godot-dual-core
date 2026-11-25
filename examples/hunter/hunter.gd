@@ -5,6 +5,8 @@ extends DualScene
 ## Pillars and the room edges are solid: the player slides along them and shots stop on them.
 ## The toggles at the bottom pick what aims, in any mix: the bottom pad, a drag on the top screen, the gyroscope,
 ## the right stick.
+## Performance: the pillars are one MultiMesh (one draw call), the bottom screen is ON_CHANGE and the radar redraws
+## only on a frame where the player moved or turned, or a target went down.
 
 const TARGET_COUNT: int = 8
 const ROOM_HALF: float = 18.0
@@ -39,8 +41,12 @@ var _hits: int = 0
 var _fire_queued: bool = false
 var _touch_start: Vector2 = Vector2.ZERO
 var _touch_time: float = 0.0
+## Something the radar shows changed since its last redraw.
+var _radar_dirty: bool = true
+var _radar_position: Vector3 = Vector3.INF
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
+@onready var _world: Node3D = %World
 @onready var _player: CharacterBody3D = %Player
 @onready var _camera: Camera3D = %Camera
 @onready var _radar: HunterRadar = %Radar
@@ -74,7 +80,14 @@ func _process(delta: float) -> void:
 		_turn_by_gyro(delta)
 	_player.rotation.y = _yaw
 	_camera.rotation.x = _pitch
+	if not _player.position.is_equal_approx(_radar_position):
+		_radar_position = _player.position
+		_radar_dirty = true
+	if not _radar_dirty:
+		return
+	_radar_dirty = false
 	_radar.show_state(_player.position, -_yaw, _target_positions, _pillar_positions)
+	request_redraw(Screen.BOTTOM)
 
 
 func _physics_process(_delta: float) -> void:
@@ -104,6 +117,7 @@ func _fire() -> void:
 	_target_positions.remove_at(index)
 	body.queue_free()
 	_hits += 1
+	_radar_dirty = true
 	Input.vibrate_handheld(80)
 	_refresh_score()
 
@@ -125,8 +139,11 @@ func _on_pad_input(event: InputEvent, toggle: Button) -> void:
 
 
 func _turn(yaw: float, pitch: float) -> void:
+	if yaw == 0.0 and pitch == 0.0:
+		return
 	_yaw += yaw
 	_pitch = clampf(_pitch + pitch, -PITCH_LIMIT, PITCH_LIMIT)
+	_radar_dirty = true
 
 
 ## Yaw follows the turn around the real vertical (from gravity), so it works however the device is tilted;
@@ -163,14 +180,14 @@ func _flash(at: Vector3) -> void:
 	var flash: MeshInstance3D = MeshInstance3D.new()
 	flash.mesh = _flash_mesh
 	flash.position = at
-	%World.add_child(flash)
+	_world.add_child(flash)
 	var tween: Tween = flash.create_tween()
 	tween.tween_property(flash, "scale", Vector3.ONE * 0.2, FLASH_TIME)
 	tween.tween_callback(flash.queue_free)
 
 
 func _build_room() -> void:
-	var world: Node3D = %World
+	var world: Node3D = _world
 	var pillar_mesh: BoxMesh = BoxMesh.new()
 	pillar_mesh.size = PILLAR_SIZE
 	var stone: StandardMaterial3D = StandardMaterial3D.new()
@@ -178,16 +195,25 @@ func _build_room() -> void:
 	pillar_mesh.material = stone
 	var pillar_shape: BoxShape3D = BoxShape3D.new()
 	pillar_shape.size = PILLAR_SIZE
+	var pillar_multimesh: MultiMesh = MultiMesh.new()
+	pillar_multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	pillar_multimesh.mesh = pillar_mesh
+	pillar_multimesh.instance_count = PILLAR_COUNT
 	while _pillars.size() < PILLAR_COUNT:
 		var at: Vector3 = Vector3(_rng.randf_range(-ROOM_HALF, ROOM_HALF), PILLAR_SIZE.y / 2.0,
 			_rng.randf_range(-ROOM_HALF, ROOM_HALF))
 		if Vector2(at.x, at.z).length() < START_CLEAR:
 			continue
-		var pillar: StaticBody3D = _solid(pillar_shape, pillar_mesh)
+		# Collision only: every pillar is drawn by the one MultiMesh below.
+		var pillar: StaticBody3D = _solid(pillar_shape, null)
 		pillar.position = at
 		world.add_child(pillar)
+		pillar_multimesh.set_instance_transform(_pillars.size(), Transform3D(Basis.IDENTITY, at))
 		_pillars.append(pillar)
 		_pillar_positions.append(at)
+	var pillar_view: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	pillar_view.multimesh = pillar_multimesh
+	world.add_child(pillar_view)
 	# Room edges: invisible walls.
 	var wall_shape: BoxShape3D = BoxShape3D.new()
 	wall_shape.size = Vector3(ROOM_HALF * 2.0 + 2.0, WALL_HEIGHT, 1.0)
