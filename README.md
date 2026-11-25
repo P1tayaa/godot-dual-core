@@ -14,6 +14,7 @@ window everywhere else.
 
 | Example | Shows |
 |---|---|
+| Dungeon map | a seeded BSP dungeon: explorer up close on top, the whole map below; tap the map to walk there (A*), new map rolls a seed |
 | Hello dual | the smallest `DualScene`: one label per screen, swap, home |
 | Input test | touches on both screens (multitouch), gamepad buttons and sticks, accelerometer, gyroscope, vibration |
 | Throw across the gap | one physics world in millimetres across both screens: flick a ball through the real hinge gap |
@@ -25,8 +26,9 @@ window everywhere else.
 | Sprite stress | moving sprites on both screens, switch the redraw mode and the second screen transport |
 | Device settings | pick the device profile, line the screens up across the hinge |
 
-Each example is one folder under `examples/` and one `ExampleEntry` resource in `data/examples/` that the launcher
-lists.
+Each example is one folder under `examples/` and one `ExampleEntry` resource in `data/examples/` (title, tagline,
+description, icon, category) that the launcher lists. Every example puts a hint strip on both screens
+(`scenes/ui/example_hud.tscn`) and a Home button on the bottom screen; H / Start also goes home.
 
 ## Run
 
@@ -79,6 +81,9 @@ adb exec-out screencap -d 0 -p > bottom.png      # screenshot of one display (id
 
 Code: MIT, see `LICENSE`. The Fusion Pixel font in the addon's theme is under the SIL Open Font License (licence
 files next to it).
+
+Art: [Kenney](https://www.kenney.nl) 1-Bit Pack (launcher and hint icons, `assets/icons/`) and Tiny Dungeon
+(`assets/tiny_dungeon/`), both CC0 (licence files next to them).
 
 ## TODO
 
