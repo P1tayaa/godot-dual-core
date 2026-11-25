@@ -26,15 +26,23 @@ window everywhere else.
 | Device settings | pick the device profile, line the screens up across the hinge |
 
 Each example is one folder under `examples/` and one `ExampleEntry` resource in `data/examples/` that the launcher
-lists.
+lists. One page per example in `docs/examples/` (what it shows, which addon API it uses, what it costs).
 
-## Run
+## Setup
 
 Requires Godot 4.7.2 (with export templates for Android builds).
 
 ```bash
 git clone --recurse-submodules https://github.com/P1tayaa/godot-dual-core.git
 cd godot-dual-core
+godot --headless --path . --import      # once after cloning, and after adding a class_name or a translation key
+```
+
+Cloned without `--recurse-submodules`? Run `git submodule update --init`.
+
+## Run
+
+```bash
 godot --path .                          # desktop: two windows (top + bottom)
 godot --path . -- --screens=single      # stacked in one window
 godot -e --path .                       # editor
@@ -43,14 +51,16 @@ godot -e --path .                       # editor
 Keys: arrows, Enter / Space to choose, I J K L act as the right stick, Q (Select) swaps the screens, H (Start) goes back to the launcher. On desktop
 the mouse acts as a finger.
 
-Cloned without `--recurse-submodules`? Run `git submodule update --init`.
-
-## Tests
+## Tests and benchmark
 
 ```bash
-godot --headless --path . --import      # once after cloning, and after adding a class_name or a translation key
 godot --headless --path . --script res://addons/dual_screen/testing/run_tests.gd
+godot --headless --path . --script res://addons/dual_screen/testing/run_tests.gd -- --only=hunter   # one file
+godot --headless --fixed-fps 60 --path . --script res://tools/bench.gd                               # per example
 ```
+
+The benchmark prints a Markdown table per example: frame time, nodes, objects created per frame, meshes, shadow lights
+and viewports that redraw every frame. See `docs/PERFORMANCE.md` for the numbers and the rules behind them.
 
 ## Android build
 
@@ -70,8 +80,12 @@ adb exec-out screencap -d 0 -p > bottom.png      # screenshot of one display (id
 | `addons/dual_screen/README.md` | the addon: install, first scene, modes, input, the gap, device profiles, Android |
 | `addons/dual_screen/docs/PHILOSOPHY.md` | how projects on the addon are designed (data first, thin core, performance) |
 | `addons/dual_screen/docs/CONVENTIONS.md` | folder layout, typing, naming, tests |
+| `docs/README.md` | index of the docs below and of the per-example pages |
 | `docs/ARCHITECTURE.md` | how the pieces fit: scenes, profiles, the physical world, Android display |
 | `docs/DECISIONS.md` | decisions taken and the measurements behind them |
+| `docs/PERFORMANCE.md` | benchmark, before / after numbers, performance rules |
+| `docs/examples/` | one page per example |
+| `CHANGELOG.md` | what changed |
 | `docs/NEW_GAME.md` | starting a new game on the addon |
 | `docs/GAME_IDEAS.md` | ideas for more dual-screen games and tools |
 
