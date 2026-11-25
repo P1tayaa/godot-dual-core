@@ -1,0 +1,98 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://addons/dual_screen/dual_scene/dual_scene.tscn" id="1_base"]
+[ext_resource type="Script" path="res://examples/dungeon_map/dungeon_map.gd" id="2_script"]
+[ext_resource type="TileSet" path="res://examples/dungeon_map/dungeon_tiles.tres" id="3_tiles"]
+[ext_resource type="Texture2D" path="res://assets/tiny_dungeon/tilemap_packed.png" id="4_sheet"]
+[ext_resource type="Script" path="res://examples/dungeon_map/map_overlay.gd" id="5_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/ui/example_hud.tscn" id="6_hud"]
+
+[sub_resource type="AtlasTexture" id="explorer"]
+atlas = ExtResource("4_sheet")
+region = Rect2(0, 128, 16, 16)
+
+[node name="DungeonMap" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+top_redraw = 1
+bottom_redraw = 1
+
+[node name="Backdrop" type="CanvasLayer" parent="TopContainer/TopViewport" index="0"]
+layer = -1
+
+[node name="Rock" type="ColorRect" parent="TopContainer/TopViewport/Backdrop" index="0"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.067, 0.075, 0.11, 1)
+
+[node name="Floor" type="TileMapLayer" parent="TopContainer/TopViewport" index="1"]
+unique_name_in_owner = true
+tile_set = ExtResource("3_tiles")
+
+[node name="Props" type="TileMapLayer" parent="TopContainer/TopViewport" index="2"]
+unique_name_in_owner = true
+tile_set = ExtResource("3_tiles")
+
+[node name="Explorer" type="Sprite2D" parent="TopContainer/TopViewport" index="3"]
+unique_name_in_owner = true
+texture = SubResource("explorer")
+centered = false
+
+[node name="Camera" type="Camera2D" parent="TopContainer/TopViewport/Explorer" index="0"]
+unique_name_in_owner = true
+offset = Vector2(8, 8)
+limit_left = 0
+limit_top = 0
+
+[node name="TopHud" parent="TopContainer/TopViewport" index="4" instance=ExtResource("6_hud")]
+hint_key = "DUNGEON_TOP_HINT"
+edge = 1
+
+[node name="BottomBg" type="ColorRect" parent="BottomContainer/BottomViewport" index="0"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.067, 0.075, 0.11, 1)
+
+[node name="Map" type="TextureRect" parent="BottomContainer/BottomViewport" index="1"]
+unique_name_in_owner = true
+offset_top = 22.0
+offset_right = 320.0
+offset_bottom = 214.0
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Overlay" type="Control" parent="BottomContainer/BottomViewport" index="2"]
+unique_name_in_owner = true
+offset_top = 22.0
+offset_right = 320.0
+offset_bottom = 214.0
+mouse_filter = 2
+script = ExtResource("5_overlay")
+
+[node name="Bar" type="HBoxContainer" parent="BottomContainer/BottomViewport" index="3"]
+offset_left = 4.0
+offset_top = 215.0
+offset_right = 316.0
+offset_bottom = 239.0
+
+[node name="Seed" type="Label" parent="BottomContainer/BottomViewport/Bar" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.541, 0.561, 0.639, 1)
+text = "DUNGEON_SEED"
+vertical_alignment = 1
+
+[node name="Reseed" type="Button" parent="BottomContainer/BottomViewport/Bar" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+focus_mode = 0
+text = "DUNGEON_RESEED"
+
+[node name="BottomHud" parent="BottomContainer/BottomViewport" index="4" instance=ExtResource("6_hud")]
+hint_key = "DUNGEON_BOTTOM_HINT"
+show_home = true

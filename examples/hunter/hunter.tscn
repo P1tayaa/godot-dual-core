@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://examples/hunter/hunter.gd" id="2_script"]
 [ext_resource type="Script" path="res://examples/hunter/hunter_radar.gd" id="3_radar"]
 [ext_resource type="Script" path="res://addons/dual_screen/ui/fps_label.gd" id="4_fps"]
+[ext_resource type="PackedScene" path="res://scenes/ui/example_hud.tscn" id="hud_scene"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -102,25 +103,12 @@ script = ExtResource("3_radar")
 [node name="Score" type="Label" parent="BottomContainer/BottomViewport" index="2"]
 unique_name_in_owner = true
 offset_left = 4.0
-offset_top = 2.0
+offset_top = 24.0
 offset_right = 200.0
-offset_bottom = 18.0
+offset_bottom = 40.0
 mouse_filter = 2
 
-[node name="Hint" type="Label" parent="BottomContainer/BottomViewport" index="3"]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 4.0
-offset_top = -40.0
-offset_right = 316.0
-offset_bottom = -24.0
-grow_vertical = 0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.541, 0.561, 0.639, 1)
-text = "HUNTER_HINT"
-
-[node name="Aim" type="HBoxContainer" parent="BottomContainer/BottomViewport" index="4"]
+[node name="Aim" type="HBoxContainer" parent="BottomContainer/BottomViewport" index="3"]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
@@ -165,3 +153,11 @@ focus_mode = 0
 toggle_mode = true
 button_pressed = true
 text = "HUNTER_AIM_STICK"
+
+[node name="TopHud" parent="TopContainer/TopViewport" instance=ExtResource("hud_scene")]
+hint_key = "HUNTER_TOP_HINT"
+edge = 1
+
+[node name="BottomHud" parent="BottomContainer/BottomViewport" instance=ExtResource("hud_scene")]
+hint_key = "HUNTER_HINT"
+show_home = true

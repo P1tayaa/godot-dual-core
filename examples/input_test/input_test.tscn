@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://addons/dual_screen/dual_scene/dual_scene.tscn" id="1_base"]
 [ext_resource type="Script" path="res://examples/input_test/input_test.gd" id="2_script"]
 [ext_resource type="Script" path="res://examples/input_test/touch_canvas.gd" id="3_canvas"]
 [ext_resource type="Script" path="res://addons/dual_screen/ui/fps_label.gd" id="4_fps"]
+[ext_resource type="PackedScene" path="res://scenes/ui/example_hud.tscn" id="hud_scene"]
 
 [node name="InputTest" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
@@ -54,9 +55,9 @@ color = Color(0.169, 0.106, 0.118, 1)
 
 [node name="BottomInfo" type="VBoxContainer" parent="BottomContainer/BottomViewport" index="1"]
 offset_left = 6.0
-offset_top = 4.0
+offset_top = 26.0
 offset_right = 314.0
-offset_bottom = 120.0
+offset_bottom = 142.0
 mouse_filter = 2
 
 [node name="BottomTouches" type="Label" parent="BottomContainer/BottomViewport/BottomInfo" index="0"]
@@ -88,3 +89,11 @@ offset_bottom = -6.0
 grow_horizontal = 0
 grow_vertical = 0
 text = "INPUT_VIBRATE"
+
+[node name="TopHud" parent="TopContainer/TopViewport" instance=ExtResource("hud_scene")]
+hint_key = "INPUT_TOP_HINT"
+edge = 1
+
+[node name="BottomHud" parent="BottomContainer/BottomViewport" instance=ExtResource("hud_scene")]
+hint_key = "INPUT_BOTTOM_HINT"
+show_home = true

@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://addons/dual_screen/dual_scene/dual_scene.tscn" id="1_base"]
 [ext_resource type="Script" path="res://examples/sprite_stress/sprite_stress.gd" id="2_bench"]
+[ext_resource type="PackedScene" path="res://scenes/ui/example_hud.tscn" id="hud_scene"]
 
 [node name="Bench" instance=ExtResource("1_base")]
 script = ExtResource("2_bench")
@@ -65,9 +66,9 @@ mouse_filter = 2
 [node name="BottomLabel" type="Label" parent="BottomContainer/BottomViewport" index="4"]
 unique_name_in_owner = true
 offset_left = 4.0
-offset_top = 2.0
+offset_top = 24.0
 offset_right = 316.0
-offset_bottom = 18.0
+offset_bottom = 40.0
 text = "BOTTOM"
 
 [node name="Buttons" type="HBoxContainer" parent="BottomContainer/BottomViewport" index="5"]
@@ -87,3 +88,11 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "R"
+
+[node name="TopHud" parent="TopContainer/TopViewport" instance=ExtResource("hud_scene")]
+hint_key = "SPRITE_TOP_HINT"
+edge = 1
+
+[node name="BottomHud" parent="BottomContainer/BottomViewport" instance=ExtResource("hud_scene")]
+hint_key = "SPRITE_BOTTOM_HINT"
+show_home = true

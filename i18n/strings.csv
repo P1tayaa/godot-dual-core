@@ -16,7 +16,7 @@ EX_HELLO_DUAL_DESC,"Smallest DualScene: one label per screen, swap with Q or Sel
 EX_INPUT_TEST_TITLE,Input test,Test des entrées
 EX_INPUT_TEST_DESC,"Touch dots on both screens (multitouch), gamepad buttons and sticks, accelerometer and gyroscope, vibration.","Points de contact sur les deux écrans (multitouch), boutons et sticks, accéléromètre et gyroscope, vibration."
 EX_THROW_GAP_TITLE,Throw across the gap,Lancer par-dessus la charnière
-EX_THROW_GAP_DESC,"One physics world in millimetres across both screens. Flick a ball up from the bottom screen: it crosses the real hinge gap before it reaches the top.","Un seul monde physique en millimètres sur les deux écrans. Lance une balle depuis l'écran du bas : elle traverse la vraie charnière avant d'arriver en haut."
+EX_THROW_GAP_DESC,One physics world in millimetres across both screens. Flick a ball up from the bottom screen: it crosses the real hinge gap before it reaches the top.,Un seul monde physique en millimètres sur les deux écrans. Lance une balle depuis l'écran du bas : elle traverse la vraie charnière avant d'arriver en haut.
 EX_DICE_3D_TITLE,3D dice,Dés 3D
 EX_DICE_3D_DESC,"Physics dice in 3D on the top screen. Flick on the bottom screen, press A or shake the device to roll.","Dés physiques en 3D sur l'écran du haut. Glisse sur l'écran du bas, appuie sur A ou secoue la console pour lancer."
 EX_SCENE_3D_TITLE,3D scene,Scène 3D
@@ -26,27 +26,27 @@ EX_HUNTER_DESC,"Top: first person 3D. Bottom: 2D radar, drag to aim like Metroid
 EX_TWO_CAMERAS_TITLE,Two cameras,Deux caméras
 EX_TWO_CAMERAS_DESC,"One 3D world, two cameras: chase view on top, map view on the bottom. Tap the map to send the robot there.","Un monde 3D, deux caméras : vue de poursuite en haut, carte en bas. Touche la carte pour y envoyer le robot."
 EX_SHADER_STRESS_TITLE,Shader stress,Charge shader
-EX_SHADER_STRESS_DESC,"A full screen shader on each screen. Raise the work per pixel until the device drops frames.","Un shader plein écran sur chaque écran. Augmente le travail par pixel jusqu'à ce que la console perde des images."
+EX_SHADER_STRESS_DESC,A full screen shader on each screen. Raise the work per pixel until the device drops frames.,Un shader plein écran sur chaque écran. Augmente le travail par pixel jusqu'à ce que la console perde des images.
 EX_SPRITE_STRESS_TITLE,Sprite stress,Charge sprites
 EX_SPRITE_STRESS_DESC,"Moving sprites on both screens. Switch the second screen transport and the redraw mode, read fps per screen.","Des sprites sur les deux écrans. Change le transport du second écran et le mode de rendu, lis les fps par écran."
 EX_DEVICE_SETTINGS_TITLE,Device settings,Réglages de la console
-EX_DEVICE_SETTINGS_DESC,"Pick the device and line the screens up: move the lines until they continue straight across the hinge.","Choisis la console et aligne les écrans : bouge les lignes jusqu'à ce qu'elles continuent droit à travers la charnière."
+EX_DEVICE_SETTINGS_DESC,Pick the device and line the screens up: move the lines until they continue straight across the hinge.,Choisis la console et aligne les écrans : bouge les lignes jusqu'à ce qu'elles continuent droit à travers la charnière.
 HELLO_TOP,Top screen 上,Écran du haut 上
 HELLO_BOTTOM,Bottom screen 下,Écran du bas 下
 HELLO_HINT,Q / Select: swap.   H / Start: home.,Q / Select : échanger.   H / Start : accueil.
 INPUT_TOUCHES,Touches: %d,Contacts : %d
-INPUT_GAMEPAD,"Pad: %s",Manette : %s
-INPUT_AXES,"Sticks: %s",Sticks : %s
-INPUT_SENSORS,"Accel %s\nGyro %s\nGravity %s","Accél %s\nGyro %s\nGravité %s"
+INPUT_GAMEPAD,Pad: %s,Manette : %s
+INPUT_AXES,Sticks: %s,Sticks : %s
+INPUT_SENSORS,Accel %s\nGyro %s\nGravity %s,Accél %s\nGyro %s\nGravité %s
 INPUT_VIBRATE,Vibrate,Vibrer
 COMMON_RESET,Reset,Réinitialiser
 COMMON_ROLL,Roll,Lancer
 THROW_TILT,Tilt: %s,Inclinaison : %s
 THROW_INFO,"Gap %.0f mm. Throw %.0f mm/s, peak %.0f mm. Crossing %d ms","Écart %.0f mm. Lancer %.0f mm/s, sommet %.0f mm. Traversée %d ms"
-THROW_HINT,"Grab the ball on either screen, flick it.","Attrape la balle sur un écran, lance-la."
+THROW_HINT,"Grab the ball, flick it up","Attrape la balle, lance-la"
 DICE_RESULT,%d,%d
 DICE_HISTORY,Last: %s,Derniers : %s
-DICE_HINT,"Flick here, press A, or shake.","Glisse ici, appuie sur A, ou secoue."
+DICE_HINT,"Flick, press A or shake","Glisse, A ou secoue"
 DICE_ROLLING,Rolling...,Ça roule...
 SCENE3D_COUNT,Objects: %d,Objets : %d
 SCENE3D_DRAWS,Draw calls: %d,Appels de rendu : %d
@@ -54,12 +54,12 @@ SCENE3D_SHADOWS,Shadows: %s,Ombres : %s
 SCENE3D_SPIN,Spin: %s,Rotation : %s
 SCENE3D_MULTIMESH,MultiMesh: %s,MultiMesh : %s
 HUNTER_SCORE,Targets: %d / %d,Cibles : %d / %d
-HUNTER_HINT,"Drag: aim. Tap or A: fire.","Glisse : viser. Touche ou A : tirer."
+HUNTER_HINT,Drag: aim. Tap or A: fire,Glisse : viser. Touche ou A : tirer
 HUNTER_AIM_PAD,Pad,Pavé
 HUNTER_AIM_TOP,Top,Haut
 HUNTER_AIM_GYRO,Gyro,Gyro
 HUNTER_AIM_STICK,R stick,Stick D
-TWO_CAM_HINT,"Tap the map to move the robot. C / Y: stick mode.","Touche la carte pour déplacer le robot. C / Y : mode du stick."
+TWO_CAM_HINT,Tap the map: the robot goes,Touche la carte : le robot y va
 SHADER_LEVEL,"Top work %d, bottom work %d","Travail haut %d, bas %d"
 SHADER_TOP_LESS,Top -,Haut -
 SHADER_TOP_MORE,Top +,Haut +
@@ -68,3 +68,38 @@ SHADER_BOTTOM_MORE,Bottom +,Bas +
 TWO_CAM_STEERING,Stick: %s,Stick : %s
 TWO_CAM_CAMERA,camera,caméra
 TWO_CAM_MAP,map,carte
+HUD_HOME,Home,Accueil
+HUD_HOME_KEY,Start / H: home,Start / H : accueil
+HOME_CONTROLS,Up / down or touch: pick. A: open. Start: back here.,Haut / bas ou toucher : choisir. A : ouvrir. Start : revenir ici.
+CAT_SHOWCASE,Showcase,Vitrine
+HELLO_TOP_HINT,Select / Q swaps the screens,Select / Q échange les écrans
+HELLO_BOTTOM_HINT,This one is the touch screen,Celui-ci est l'écran tactile
+INPUT_TOP_HINT,"Touch, press or tilt: it shows","Touche, appuie, penche : ça s'affiche"
+INPUT_BOTTOM_HINT,Touch with several fingers,Touche avec plusieurs doigts
+THROW_TOP_HINT,Catch it here or flick it back,Attrape-la ici ou relance-la
+DICE_TOP_HINT,The dice land here,Les dés tombent ici
+SCENE3D_TOP_HINT,Watch fps as objects go up,Regarde les fps monter ou chuter
+SCENE3D_BOTTOM_HINT,"Add objects, toggle shadows","Ajoute des objets, des ombres"
+HUNTER_TOP_HINT,Stick / arrows: move,Stick / flèches : bouger
+TWO_CAM_TOP_HINT,Chase camera. Stick: drive,Caméra de poursuite. Stick : conduire
+SHADER_TOP_HINT,Fps drop as the work goes up,Les fps chutent quand ça monte
+SHADER_BOTTOM_HINT,Raise the work with + and -,Règle le travail avec + et -
+SPRITE_TOP_HINT,Touch here: the dot follows,Touche ici : le point suit
+SPRITE_BOTTOM_HINT,"Buttons: transport, redraw","Boutons : transport, rendu"
+EX_HELLO_DUAL_TAG,One label per screen,Un texte par écran
+EX_INPUT_TEST_TAG,"Touch, pad, sensors","Toucher, manette, capteurs"
+EX_THROW_GAP_TAG,Physics across the hinge,Physique par la charnière
+EX_DICE_3D_TAG,Roll 3D dice from below,Dés 3D lancés d'en bas
+EX_SCENE_3D_TAG,"Lit 3D, tune the load","3D éclairée, règle la charge"
+EX_HUNTER_TAG,"3D on top, radar below","La 3D en haut, radar en bas"
+EX_TWO_CAMERAS_TAG,"One world, two cameras","Un monde, deux caméras"
+EX_SHADER_STRESS_TAG,Push the GPU per pixel,Pousse le GPU par pixel
+EX_SPRITE_STRESS_TAG,"Many sprites, two screens",Des sprites sur deux écrans
+EX_DEVICE_SETTINGS_TAG,"Pick device, align the hinge",Console et charnière
+EX_DUNGEON_MAP_TITLE,Dungeon map,Carte du donjon
+EX_DUNGEON_MAP_TAG,"Tap the map, walk there","Touche la carte, marche"
+EX_DUNGEON_MAP_DESC,"A seeded dungeon (BSP rooms and corridors). Top: the explorer up close in Kenney tiles. Bottom: the whole map, tap a spot and the explorer walks there by A*. New map rolls a new seed.","Un donjon généré par graine (salles et couloirs en BSP). Haut : l'explorateur de près en tuiles Kenney. Bas : toute la carte, touche un endroit et l'explorateur y marche par A*. Nouvelle carte tire une autre graine."
+DUNGEON_TOP_HINT,D-pad: step. A: next room,Croix : un pas. A : salle suivante
+DUNGEON_BOTTOM_HINT,Tap the map. Y / C: new map,Touche la carte. Y / C : autre carte
+DUNGEON_RESEED,New map,Nouvelle carte
+DUNGEON_SEED,"Seed %d, %d rooms","Graine %d, %d salles"

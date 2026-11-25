@@ -1,0 +1,62 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/example_hud.gd" id="1_hud"]
+[ext_resource type="Texture2D" path="res://assets/icons/home.png" id="2_home"]
+[ext_resource type="Texture2D" path="res://assets/icons/hint.png" id="3_hint"]
+
+[sub_resource type="StyleBoxFlat" id="strip"]
+content_margin_left = 3.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+bg_color = Color(0.067, 0.075, 0.11, 0.85)
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(1, 0.706, 0.329, 0.6)
+
+[node name="ExampleHud" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="Strip" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 22.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("strip")
+
+[node name="Row" type="HBoxContainer" parent="Strip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="HintIcon" type="TextureRect" parent="Strip/Row"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_hint")
+stretch_mode = 5
+
+[node name="Hint" type="Label" parent="Strip/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "HUD_HINT"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Keys" type="Label" parent="Strip/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.541, 0.561, 0.639, 1)
+text = "HUD_HOME_KEY"
+vertical_alignment = 1
+
+[node name="Home" type="Button" parent="Strip/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+focus_mode = 0
+text = "HUD_HOME"
+icon = ExtResource("2_home")

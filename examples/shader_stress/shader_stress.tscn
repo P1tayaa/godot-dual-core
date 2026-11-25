@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://addons/dual_screen/dual_scene/dual_scene.tscn" id="1_base"]
 [ext_resource type="Script" path="res://examples/shader_stress/shader_stress.gd" id="2_script"]
 [ext_resource type="Shader" path="res://examples/shader_stress/fractal.gdshader" id="3_shader"]
 [ext_resource type="Script" path="res://addons/dual_screen/ui/fps_label.gd" id="4_fps"]
+[ext_resource type="PackedScene" path="res://scenes/ui/example_hud.tscn" id="hud_scene"]
 
 [sub_resource type="ShaderMaterial" id="top_mat"]
 shader = ExtResource("3_shader")
@@ -88,3 +89,11 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "SHADER_BOTTOM_MORE"
+
+[node name="TopHud" parent="TopContainer/TopViewport" instance=ExtResource("hud_scene")]
+hint_key = "SHADER_TOP_HINT"
+edge = 1
+
+[node name="BottomHud" parent="BottomContainer/BottomViewport" instance=ExtResource("hud_scene")]
+hint_key = "SHADER_BOTTOM_HINT"
+show_home = true

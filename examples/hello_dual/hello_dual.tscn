@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://addons/dual_screen/dual_scene/dual_scene.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/ui/example_hud.tscn" id="hud_scene"]
 
 [node name="HelloDual" instance=ExtResource("1_base")]
 top_redraw = 1
@@ -39,7 +40,10 @@ theme_override_font_sizes/font_size = 24
 text = "HELLO_BOTTOM"
 horizontal_alignment = 1
 
-[node name="Hint" type="Label" parent="BottomContainer/BottomViewport/BottomColumn" index="1"]
-layout_mode = 2
-text = "HELLO_HINT"
-horizontal_alignment = 1
+[node name="TopHud" parent="TopContainer/TopViewport" instance=ExtResource("hud_scene")]
+hint_key = "HELLO_TOP_HINT"
+edge = 1
+
+[node name="BottomHud" parent="BottomContainer/BottomViewport" instance=ExtResource("hud_scene")]
+hint_key = "HELLO_BOTTOM_HINT"
+show_home = true
