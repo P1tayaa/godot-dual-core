@@ -1,8 +1,9 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://addons/dual_screen/dual_scene/dual_scene.tscn" id="1_base"]
 [ext_resource type="Script" path="res://examples/two_cameras/two_cameras.gd" id="2_script"]
 [ext_resource type="Script" path="res://addons/dual_screen/ui/fps_label.gd" id="3_fps"]
+[ext_resource type="PackedScene" path="res://scenes/ui/example_hud.tscn" id="hud_scene"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -121,15 +122,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Hint" type="Label" parent="BottomContainer/BottomViewport" index="2"]
-offset_left = 4.0
-offset_top = 2.0
-offset_right = 316.0
-offset_bottom = 18.0
-mouse_filter = 2
-text = "TWO_CAM_HINT"
-
-[node name="SteeringButton" type="Button" parent="BottomContainer/BottomViewport" index="3"]
+[node name="SteeringButton" type="Button" parent="BottomContainer/BottomViewport" index="2"]
 unique_name_in_owner = true
 anchors_preset = 3
 anchor_left = 1.0
@@ -142,3 +135,11 @@ offset_right = -4.0
 offset_bottom = -4.0
 grow_horizontal = 0
 grow_vertical = 0
+
+[node name="TopHud" parent="TopContainer/TopViewport" instance=ExtResource("hud_scene")]
+hint_key = "TWO_CAM_TOP_HINT"
+edge = 1
+
+[node name="BottomHud" parent="BottomContainer/BottomViewport" instance=ExtResource("hud_scene")]
+hint_key = "TWO_CAM_HINT"
+show_home = true

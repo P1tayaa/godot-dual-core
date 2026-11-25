@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://addons/dual_screen/dual_scene/dual_scene.tscn" id="1_base"]
 [ext_resource type="Script" path="res://examples/scene_3d/scene_3d.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/example_hud.tscn" id="hud_scene"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -57,7 +58,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 8.0
-offset_top = 6.0
+offset_top = 26.0
 offset_right = -8.0
 offset_bottom = -6.0
 
@@ -115,3 +116,11 @@ layout_mode = 2
 [node name="StatsTimer" type="Timer" parent="." index="2"]
 unique_name_in_owner = true
 autostart = true
+
+[node name="TopHud" parent="TopContainer/TopViewport" instance=ExtResource("hud_scene")]
+hint_key = "SCENE3D_TOP_HINT"
+edge = 1
+
+[node name="BottomHud" parent="BottomContainer/BottomViewport" instance=ExtResource("hud_scene")]
+hint_key = "SCENE3D_BOTTOM_HINT"
+show_home = true
