@@ -1,11 +1,14 @@
-[gd_resource type="Resource" script_class="ExampleEntry" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ExampleEntry" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://data/schema/example_entry.gd" id="1_entry"]
+[ext_resource type="Texture2D" path="res://assets/icons/hunter.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_entry")
 title_key = "EX_HUNTER_TITLE"
+tagline_key = "EX_HUNTER_TAG"
 description_key = "EX_HUNTER_DESC"
 category = 3
+icon = ExtResource("2_icon")
 scene = "res://examples/hunter/hunter.tscn"
 order = 60
