@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ExampleEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/schema/example_entry.gd" id="1_entry"]
+[ext_resource type="Texture2D" path="res://assets/icons/dungeon_map.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_entry")
+title_key = "EX_DUNGEON_MAP_TITLE"
+tagline_key = "EX_DUNGEON_MAP_TAG"
+description_key = "EX_DUNGEON_MAP_DESC"
+category = 6
+icon = ExtResource("2_icon")
+scene = "res://examples/dungeon_map/dungeon_map.tscn"
+order = 5

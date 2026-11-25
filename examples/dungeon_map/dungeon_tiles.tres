@@ -1,0 +1,13 @@
+[gd_resource type="TileSet" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiny_dungeon/tilemap_packed.png" id="1_tex"]
+
+[sub_resource type="TileSetAtlasSource" id="atlas"]
+texture = ExtResource("1_tex")
+0:4/0 = 0
+1:4/0 = 0
+4:3/0 = 0
+5:7/0 = 0
+
+[resource]
+sources/0 = SubResource("atlas")
