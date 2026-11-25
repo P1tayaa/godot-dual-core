@@ -15,9 +15,9 @@ var _axes: PackedStringArray = []
 
 func _ready() -> void:
 	super._ready()
-	%TopCanvas.touches_changed.connect(func(count: int) -> void: _top_touches.text = tr("INPUT_TOUCHES") % count)
-	%BottomCanvas.touches_changed.connect(func(count: int) -> void: _bottom_touches.text = tr("INPUT_TOUCHES") % count)
-	%Vibrate.pressed.connect(func() -> void: Input.vibrate_handheld(300))
+	(%TopCanvas as TouchCanvas).touches_changed.connect(func(count: int) -> void: _top_touches.text = tr("INPUT_TOUCHES") % count)
+	(%BottomCanvas as TouchCanvas).touches_changed.connect(func(count: int) -> void: _bottom_touches.text = tr("INPUT_TOUCHES") % count)
+	(%Vibrate as Button).pressed.connect(func() -> void: Input.vibrate_handheld(300))
 	_top_touches.text = tr("INPUT_TOUCHES") % 0
 	_bottom_touches.text = tr("INPUT_TOUCHES") % 0
 

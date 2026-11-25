@@ -30,13 +30,13 @@ func _ready() -> void:
 	for i: int in SPRITE_COUNT:
 		var start: Vector2 = Vector2(rng.randf() * base.x, rng.randf() * base.y)
 		_velocities.append(Vector2.from_angle(rng.randf() * TAU) * SPEED)
-		_top_sprites.append(_add_sprite(%TopSprites, texture, start))
-		_bottom_sprites.append(_add_sprite(%BottomSprites, texture, base - start))
+		_top_sprites.append(_add_sprite(%TopSprites as Node, texture, start))
+		_bottom_sprites.append(_add_sprite(%BottomSprites as Node, texture, base - start))
 	_transport_button.pressed.connect(_on_transport_pressed)
 	_redraw_button.pressed.connect(_on_redraw_pressed)
-	%TouchArea.gui_input.connect(_on_touch_area_input.bind(_touch_dot))
-	%TopTouchArea.gui_input.connect(_on_touch_area_input.bind(%TopTouchDot))
-	%SecondTimer.timeout.connect(_on_second)
+	(%TouchArea as Control).gui_input.connect(_on_touch_area_input.bind(_touch_dot))
+	(%TopTouchArea as Control).gui_input.connect(_on_touch_area_input.bind(%TopTouchDot as ColorRect))
+	(%SecondTimer as Timer).timeout.connect(_on_second)
 	_update_buttons()
 
 

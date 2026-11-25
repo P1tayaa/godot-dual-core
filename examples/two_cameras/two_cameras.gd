@@ -25,8 +25,8 @@ func _ready() -> void:
 	super._ready()
 	# find_world_3d(): with own_world_3d the world is internal, the world_3d property stays null.
 	bottom_viewport.world_3d = top_viewport.find_world_3d()
-	%MapTouch.gui_input.connect(_on_map_input)
-	%SteeringButton.pressed.connect(_toggle_steering)
+	(%MapTouch as Control).gui_input.connect(_on_map_input)
+	(%SteeringButton as Button).pressed.connect(_toggle_steering)
 	_marker.visible = false
 	_refresh_button()
 
@@ -42,7 +42,7 @@ func _toggle_steering() -> void:
 
 
 func _refresh_button() -> void:
-	%SteeringButton.text = tr("TWO_CAM_STEERING") % tr("TWO_CAM_" + Steering.keys()[_steering])
+	(%SteeringButton as Button).text = tr("TWO_CAM_STEERING") % tr("TWO_CAM_" + Steering.keys()[_steering])
 
 
 func _process(delta: float) -> void:

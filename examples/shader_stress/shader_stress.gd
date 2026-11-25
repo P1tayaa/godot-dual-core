@@ -8,16 +8,16 @@ const LEVELS: Array[int] = [4, 16, 64, 256, 1024]
 var _top_level: int = 1
 var _bottom_level: int = 1
 
-@onready var _top_material: ShaderMaterial = %TopFractal.material as ShaderMaterial
-@onready var _bottom_material: ShaderMaterial = %BottomFractal.material as ShaderMaterial
+@onready var _top_material: ShaderMaterial = (%TopFractal as CanvasItem).material as ShaderMaterial
+@onready var _bottom_material: ShaderMaterial = (%BottomFractal as CanvasItem).material as ShaderMaterial
 
 
 func _ready() -> void:
 	super._ready()
-	%TopLess.pressed.connect(_change.bind(Screen.TOP, -1))
-	%TopMore.pressed.connect(_change.bind(Screen.TOP, 1))
-	%BottomLess.pressed.connect(_change.bind(Screen.BOTTOM, -1))
-	%BottomMore.pressed.connect(_change.bind(Screen.BOTTOM, 1))
+	(%TopLess as Button).pressed.connect(_change.bind(Screen.TOP, -1))
+	(%TopMore as Button).pressed.connect(_change.bind(Screen.TOP, 1))
+	(%BottomLess as Button).pressed.connect(_change.bind(Screen.BOTTOM, -1))
+	(%BottomMore as Button).pressed.connect(_change.bind(Screen.BOTTOM, 1))
 	_apply()
 
 
@@ -32,4 +32,4 @@ func _change(screen: Screen, step: int) -> void:
 func _apply() -> void:
 	_top_material.set_shader_parameter("iterations", LEVELS[_top_level])
 	_bottom_material.set_shader_parameter("iterations", LEVELS[_bottom_level])
-	%Levels.text = tr("SHADER_LEVEL") % [LEVELS[_top_level], LEVELS[_bottom_level]]
+	(%Levels as Label).text = tr("SHADER_LEVEL") % [LEVELS[_top_level], LEVELS[_bottom_level]]

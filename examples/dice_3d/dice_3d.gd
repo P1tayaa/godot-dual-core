@@ -28,10 +28,10 @@ func _ready() -> void:
 	for i: int in DICE_COUNT:
 		var die: RigidBody3D = _make_die()
 		die.position = Vector3(-1.0 + 2.0 * i, 0.6, 0.0)
-		%Tray.add_child(die)
+		(%Tray as Node3D).add_child(die)
 		_dice.append(die)
-	%RollButton.pressed.connect(_roll.bind(Vector2.UP * 0.6))
-	%FlickArea.gui_input.connect(_on_flick_input)
+	(%RollButton as Button).pressed.connect(_roll.bind(Vector2.UP * 0.6))
+	(%FlickArea as Control).gui_input.connect(_on_flick_input)
 	_rng.randomize()
 	_finish_roll()
 
