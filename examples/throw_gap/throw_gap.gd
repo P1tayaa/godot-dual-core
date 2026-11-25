@@ -4,6 +4,8 @@ extends DualScene
 ## Grab the ball on either screen and flick it. Going up, it leaves the bottom screen, flies through the gap you
 ## cannot see, then enters the top screen; the top label shows how long the crossing took.
 ## Tilt mode points gravity along the device's real gravity.
+## Performance: both screens redraw every frame only while the ball is awake. Once it rests (the physics server puts
+## it to sleep) they drop to ON_CHANGE and cost nothing until the next touch.
 
 const BALL_RADIUS_MM: float = 4.0
 const GRAB_RADIUS_MM: float = 14.0
@@ -32,6 +34,7 @@ var _crossing: Crossing = Crossing.ON_BOTTOM
 var _gap_entered_at: float = 0.0
 var _last_crossing_ms: int = 0
 
+@onready var _world_root: Node2D = %World
 @onready var _info: Label = %Info
 @onready var _tilt_button: Button = %TiltButton
 
@@ -39,15 +42,15 @@ var _last_crossing_ms: int = 0
 func _ready() -> void:
 	super._ready()
 	use_physical_world_2d()
-	var world_root: Node2D = %World
-	world_root.add_child(WorldGrid.new())
-	_build_walls(world_root)
+	_world_root.add_child(WorldGrid.new())
+	_build_walls(_world_root)
 	_ball = _make_ball()
-	world_root.add_child(_ball)
+	_ball.sleeping_state_changed.connect(_on_ball_sleeping_changed)
+	_world_root.add_child(_ball)
 	_set_gravity(Vector2.DOWN * GRAVITY_MM_S2)
-	%TopTouch.gui_input.connect(_on_touch.bind(Screen.TOP))
-	%BottomTouch.gui_input.connect(_on_touch.bind(Screen.BOTTOM))
-	%ResetButton.pressed.connect(_reset_ball)
+	(%TopTouch as Control).gui_input.connect(_on_touch.bind(Screen.TOP))
+	(%BottomTouch as Control).gui_input.connect(_on_touch.bind(Screen.BOTTOM))
+	(%ResetButton as Button).pressed.connect(_reset_ball)
 	_tilt_button.pressed.connect(_toggle_tilt)
 	Screens.layout_changed.connect(_rebuild_walls)
 	_reset_ball()
@@ -99,6 +102,7 @@ func _on_touch(event: InputEvent, screen: Screen) -> void:
 		var touch: InputEventScreenTouch = event as InputEventScreenTouch
 		if touch.pressed and world.distance_to(_ball.global_position) < GRAB_RADIUS_MM:
 			_grabbed = true
+			_wake_ball(false)
 			_grab_screen = screen
 			_grab_target = world
 			_ball.gravity_scale = 0.0
@@ -107,6 +111,7 @@ func _on_touch(event: InputEvent, screen: Screen) -> void:
 			_press_time = now
 		elif not touch.pressed and _grabbed and screen == _grab_screen:
 			_grabbed = false
+			_ball.can_sleep = not _tilt
 			_ball.gravity_scale = 1.0
 			# A quick flick may send no drag events between press and release: use the whole gesture then.
 			if _velocity.length() < 1.0:
@@ -130,10 +135,13 @@ func _reset_ball() -> void:
 	var at: Vector2 = Vector2(bottom.get_center().x, bottom.end.y - 15.0)
 	PhysicsServer2D.body_set_state(_ball.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, at))
 	_ball.global_position = at
+	_wake_ball(not _tilt)
 
 
 func _toggle_tilt() -> void:
 	_tilt = not _tilt
+	# Changing the space's gravity does not wake a sleeping body: in tilt mode the ball stays awake.
+	_wake_ball(not _tilt)
 	if not _tilt:
 		_set_gravity(Vector2.DOWN * GRAVITY_MM_S2)
 	_refresh_labels()
@@ -150,6 +158,23 @@ func _refresh_labels() -> void:
 	# Peak as height above the bottom screen's top edge: above gap_mm means it reached the top screen.
 	_info.text = tr("THROW_INFO") % [Screens.profile.gap_mm, _last_throw_speed, -_peak_y, _last_crossing_ms]
 	_tilt_button.text = tr("THROW_TILT") % ("ON" if _tilt else "OFF")
+	request_redraw(Screen.TOP)
+	request_redraw(Screen.BOTTOM)
+
+
+## Setting `sleeping` from code emits no sleeping_state_changed: the redraw mode is set here too.
+func _wake_ball(can_sleep: bool) -> void:
+	_ball.can_sleep = can_sleep
+	_ball.sleeping = false
+	_on_ball_sleeping_changed()
+
+
+func _on_ball_sleeping_changed() -> void:
+	var mode: Redraw = Redraw.ON_CHANGE if _ball.sleeping else Redraw.ALWAYS
+	set_redraw(Screen.TOP, mode)
+	set_redraw(Screen.BOTTOM, mode)
+	request_redraw(Screen.TOP)
+	request_redraw(Screen.BOTTOM)
 
 
 func _make_ball() -> RigidBody2D:
@@ -174,10 +199,10 @@ func _make_ball() -> RigidBody2D:
 
 
 func _rebuild_walls() -> void:
-	var old: Node = %World.get_node_or_null("Walls")
+	var old: Node = _world_root.get_node_or_null("Walls")
 	if old != null:
 		old.free()
-	_build_walls(%World)
+	_build_walls(_world_root)
 
 
 ## Four thick walls around both screens and the gap.
