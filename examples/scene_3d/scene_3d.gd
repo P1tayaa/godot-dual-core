@@ -15,6 +15,12 @@ var _nodes: Array[MeshInstance3D] = []
 
 @onready var _objects: Node3D = %Objects
 @onready var _sun: DirectionalLight3D = %Sun
+@onready var _count_label: Label = %Count
+@onready var _draws_label: Label = %Draws
+@onready var _fps_label: Label = %Fps
+@onready var _shadows_button: Button = %Shadows
+@onready var _spin_button: Button = %Spin
+@onready var _multimesh_button: Button = %MultiMeshToggle
 
 
 func _ready() -> void:
@@ -28,18 +34,17 @@ func _ready() -> void:
 	look.albedo_color = Color(1, 0.706, 0.329)
 	torus.material = look
 	_mesh = torus
-	%Less.pressed.connect(_change_count.bind(-1))
-	%More.pressed.connect(_change_count.bind(1))
-	%Shadows.pressed.connect(func() -> void: _shadows = not _shadows; _apply())
-	%Spin.pressed.connect(func() -> void: _spin = not _spin; _apply())
-	%MultiMeshToggle.pressed.connect(func() -> void: _multimesh = not _multimesh; _rebuild())
-	%StatsTimer.timeout.connect(_refresh_labels)
+	(%Less as Button).pressed.connect(_change_count.bind(-1))
+	(%More as Button).pressed.connect(_change_count.bind(1))
+	_shadows_button.pressed.connect(func() -> void: _shadows = not _shadows; _apply())
+	_spin_button.pressed.connect(func() -> void: _spin = not _spin; _apply())
+	_multimesh_button.pressed.connect(func() -> void: _multimesh = not _multimesh; _rebuild())
+	(%StatsTimer as Timer).timeout.connect(_refresh_labels)
 	_rebuild()
 
 
+## Runs only while spin is on (_apply turns processing off otherwise).
 func _process(delta: float) -> void:
-	if not _spin:
-		return
 	_objects.rotate_y(delta * 0.3)
 	for node: MeshInstance3D in _nodes:
 		node.rotate_x(delta * 2.0)
@@ -84,14 +89,15 @@ func _grid_position(i: int, side: int) -> Vector3:
 
 func _apply() -> void:
 	_sun.shadow_enabled = _shadows
+	set_process(_spin)
 	_refresh_labels()
 
 
 func _refresh_labels() -> void:
-	%Count.text = tr("SCENE3D_COUNT") % COUNTS[_count_index]
-	%Draws.text = tr("SCENE3D_DRAWS") % int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
-	%Fps.text = tr("FPS_LABEL") % Engine.get_frames_per_second()
-	%Shadows.text = tr("SCENE3D_SHADOWS") % ("ON" if _shadows else "OFF")
-	%Spin.text = tr("SCENE3D_SPIN") % ("ON" if _spin else "OFF")
-	%MultiMeshToggle.text = tr("SCENE3D_MULTIMESH") % ("ON" if _multimesh else "OFF")
+	_count_label.text = tr("SCENE3D_COUNT") % COUNTS[_count_index]
+	_draws_label.text = tr("SCENE3D_DRAWS") % int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	_fps_label.text = tr("FPS_LABEL") % Engine.get_frames_per_second()
+	_shadows_button.text = tr("SCENE3D_SHADOWS") % ("ON" if _shadows else "OFF")
+	_spin_button.text = tr("SCENE3D_SPIN") % ("ON" if _spin else "OFF")
+	_multimesh_button.text = tr("SCENE3D_MULTIMESH") % ("ON" if _multimesh else "OFF")
 	request_redraw(Screen.BOTTOM)

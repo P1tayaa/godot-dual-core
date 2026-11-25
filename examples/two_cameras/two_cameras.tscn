@@ -61,6 +61,8 @@ environment = SubResource("env")
 [node name="Sun" type="DirectionalLight3D" parent="TopContainer/TopViewport" index="1"]
 transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 10, 0)
 shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 50.0
 
 [node name="Ground" type="MeshInstance3D" parent="TopContainer/TopViewport" index="2"]
 mesh = SubResource("ground")
