@@ -37,7 +37,7 @@ android/transport="gl"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/dual_screen/plugin.cfg")
+enabled=PackedStringArray("res://addons/dual_screen/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
 
 [gui]
 
